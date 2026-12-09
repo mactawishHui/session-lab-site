@@ -542,7 +542,7 @@
       <a class="brand" href="#">
         <img src="assets/icon-128.png" alt="Session Lab icon">
         <span>Session Lab</span>
-        <span class="ver">v2.0</span>
+        <span class="ver">v2.1</span>
       </a>
       <nav class="nav-links">
         <a href="#features" data-i18n="navFeatures">Features</a>
@@ -741,54 +741,54 @@
             <thead>
               <tr>
                 <th data-i18n="cmpCol0">Capability</th>
-                <th class="hl">Session Lab v2.0</th>
+                <th class="hl">Session Lab v2.1</th>
                 <th>SessionBox One</th>
                 <th>Chrome Profiles</th>
-                <th>ModHeader + Cookie Ext</th>
+                <th data-i18n="cmpCol4">ModHeader + Cookie Ext</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td data-i18n="cmpR1">Same-window Tab Group multi-login</td>
-                <td class="hl"><span class="yes">✓ Native Tab Groups</span></td>
-                <td><span class="mid">Desktop app / cloud</span></td>
-                <td><span class="no">✗ Separate windows</span></td>
-                <td><span class="no">✗ Global profile jar</span></td>
+                <td class="hl"><span class="yes" data-i18n="cmpR1c1">✓ Native Tab Groups</span></td>
+                <td><span class="mid" data-i18n="cmpR1c2">Desktop app / cloud</span></td>
+                <td><span class="no" data-i18n="cmpR1c3">✗ Separate windows</span></td>
+                <td><span class="no" data-i18n="cmpR1c4">✗ Global profile jar</span></td>
               </tr>
               <tr>
                 <td data-i18n="cmpR2">Per-session isolated custom HTTP headers</td>
-                <td class="hl"><span class="yes">✓ Built-in per group</span></td>
-                <td><span class="no">✗ No</span></td>
-                <td><span class="mid">Install ext per profile</span></td>
-                <td><span class="no">✗ Leaks across tabs</span></td>
+                <td class="hl"><span class="yes" data-i18n="cmpR2c1">✓ Built-in per group</span></td>
+                <td><span class="no" data-i18n="cmpR2c2">✗ No</span></td>
+                <td><span class="mid" data-i18n="cmpR2c3">Install ext per profile</span></td>
+                <td><span class="no" data-i18n="cmpR2c4">✗ Leaks across tabs</span></td>
               </tr>
               <tr>
                 <td data-i18n="cmpR3">Zero top debug banner &amp; 0 ms ordinary tabs</td>
-                <td class="hl"><span class="yes">✓ Pure MV3</span></td>
+                <td class="hl"><span class="yes" data-i18n="cmpR3c1">✓ Pure MV3</span></td>
                 <td><span class="yes">✓</span></td>
                 <td><span class="yes">✓</span></td>
                 <td><span class="yes">✓</span></td>
               </tr>
               <tr>
                 <td data-i18n="cmpR4">Dedicated F12 DevTools isolated inspector</td>
-                <td class="hl"><span class="yes">✓ Cookies/Storage/Headers</span></td>
-                <td><span class="no">✗ No</span></td>
-                <td><span class="yes">✓ Native</span></td>
-                <td><span class="no">✗ No</span></td>
+                <td class="hl"><span class="yes" data-i18n="cmpR4c1">✓ Cookies/Storage/Headers</span></td>
+                <td><span class="no" data-i18n="cmpR4c2">✗ No</span></td>
+                <td><span class="yes" data-i18n="cmpR4c3">✓ Native</span></td>
+                <td><span class="no" data-i18n="cmpR4c4">✗ No</span></td>
               </tr>
               <tr>
                 <td data-i18n="cmpR5">100% local-first (zero cloud account required)</td>
-                <td class="hl"><span class="yes">✓ Zero telemetry</span></td>
-                <td><span class="no">✗ Account + cloud sync</span></td>
+                <td class="hl"><span class="yes" data-i18n="cmpR5c1">✓ Zero telemetry</span></td>
+                <td><span class="no" data-i18n="cmpR5c2">✗ Account + cloud sync</span></td>
                 <td><span class="yes">✓</span></td>
-                <td><span class="mid">Varies / ad-supported</span></td>
+                <td><span class="mid" data-i18n="cmpR5c4">Varies / ad-supported</span></td>
               </tr>
               <tr>
                 <td data-i18n="cmpR6">Pricing</td>
-                <td class="hl"><strong>Free (∞ Temp + 2 Saved) / $4.99 Early Bird</strong></td>
-                <td>~$19 / month</td>
-                <td>Free</td>
-                <td>Removed / $6+ mo</td>
+                <td class="hl"><strong data-i18n="cmpR6c1">Free (∞ Temp + 2 Saved) / $4.99 Early Bird</strong></td>
+                <td data-i18n="cmpR6c2">~$19 / month</td>
+                <td data-i18n="cmpR6c3">Free</td>
+                <td data-i18n="cmpR6c4">Removed / $6+ mo</td>
               </tr>
             </tbody>
           </table>
@@ -977,18 +977,39 @@
         cmpTitle: 'Why Developers Switch to Session Lab',
         cmpSub: 'An honest side-by-side comparison with existing tools.',
         cmpCol0: 'Capability',
+        cmpCol4: 'ModHeader + Cookie Ext',
         cmpR1: 'Same-window Tab Group multi-login',
+        cmpR1c1: '✓ Native Tab Groups',
+        cmpR1c2: 'Desktop app / cloud',
+        cmpR1c3: '✗ Separate windows',
+        cmpR1c4: '✗ Global profile jar',
         cmpR2: 'Per-session isolated custom HTTP headers',
+        cmpR2c1: '✓ Built-in per group',
+        cmpR2c2: '✗ No',
+        cmpR2c3: 'Install ext per profile',
+        cmpR2c4: '✗ Leaks across tabs',
         cmpR3: 'Zero top debug banner & 0 ms ordinary tabs',
+        cmpR3c1: '✓ Pure MV3',
         cmpR4: 'Dedicated F12 DevTools isolated inspector',
+        cmpR4c1: '✓ Cookies/Storage/Headers',
+        cmpR4c2: '✗ No',
+        cmpR4c3: '✓ Native',
+        cmpR4c4: '✗ No',
         cmpR5: '100% local-first (zero cloud account required)',
+        cmpR5c1: '✓ Zero telemetry',
+        cmpR5c2: '✗ Account + cloud sync',
+        cmpR5c4: 'Varies / ad-supported',
         cmpR6: 'Pricing',
+        cmpR6c1: 'Free (∞ Temp + 2 Saved) / $4.99 Early Bird',
+        cmpR6c2: '~$19 / month',
+        cmpR6c3: 'Free',
+        cmpR6c4: 'Removed / $6+ mo',
         priceTitle: 'Simple, Honest One-Time Pricing',
         priceSub: 'Try 100% of features free on your real staging & production systems first. Pay once only when you need 3+ concurrent sessions.',
         pFreeTitle: 'Free',
         pFreeDesc: 'Verify compatibility on your real apps with zero time limit.',
         pFreeUnit: 'forever',
-        pFreeAlt: '¥0 forever · 100% full features on 2 sessions',
+        pFreeAlt: 'Free forever · Unlimited Temp Sandboxes + 2 saved groups',
         pf1: 'Unlimited Temporary Sandboxes + 2 saved sessions',
         pf2: '9-color Tab Groups + right-click "Open link in Session"',
         pf3: '100% full cookie, storage & per-group Header isolation',
@@ -999,25 +1020,25 @@
         pProTitle: 'Pro · Lifetime',
         pProDesc: 'For frontend, backend & QA engineers switching 3+ test accounts daily.',
         pOnce: 'one-time',
-        pProAlt: 'CN Founding Early Bird ¥19.9 one-time (regular ¥39 · Alipay/WeChat)',
+        pProAlt: 'One-time payment via Creem (Card / Apple Pay / Alipay)',
         pp1: 'Unlimited saved & concurrent sessions',
         pp2: 'Encrypted JSON backup Export / Import (AES-256-GCM)',
         pp3: '100% offline ECDSA P-256 license activation',
         pp4: 'All v2.x updates included — zero recurring fees',
         pp5: 'Works offline & in corporate intranet Chrome',
         pProBtnGlobal: 'Buy Pro License ($4.99 Early Bird)',
-        pProBtnCn: 'Buy in China via Alipay/WeChat (¥19.9)',
+        pProBtnCn: 'China Checkout · Alipay / WeChat (¥19.9)',
         pTeamTitle: 'Team · 5 Seats',
         pTeamDesc: 'Equip your QA or frontend squad with offline keys & intranet ZIP support.',
         pOnce2: 'one-time',
-        pTeamAlt: 'CN 5-Seat Team Pack ¥149 one-time',
+        pTeamAlt: '5 offline Pro keys · less than $10 per seat',
         pt1: '5 independent offline Pro license keys',
         pt2: 'Everything in Pro Lifetime for every seat',
         pt3: 'Encrypted session snapshot sharing across teammates',
         pt4: 'Offline developer-mode ZIP for air-gapped intranets',
         pt5: 'Priority issue & compatibility support',
         pTeamBtnGlobal: 'Buy 5-Seat Pack ($49 USD)',
-        pTeamBtnCn: 'Buy CN 5-Seat Pack (¥149)',
+        pTeamBtnCn: 'China 5-Seat Pack · Alipay / WeChat (¥149)',
         payNote: 'Instant license key delivery (SLAB-PRO-…). Paste into Session Lab → Plan Pill → Activate Pro. 100% offline verification, no account required.',
         faqTitle: 'Frequently Asked Questions',
         q1: 'Does Session Lab show Chrome\'s "started debugging this browser" bar?',
@@ -1076,12 +1097,33 @@
         cmpTitle: '为什么研发和 QA 选择 Session Lab',
         cmpSub: '与主流方案的坦诚横向对比。',
         cmpCol0: '核心能力',
+        cmpCol4: 'ModHeader + Cookie 扩展',
         cmpR1: '同窗口原生标签页分组多开',
+        cmpR1c1: '✓ 原生标签页分组',
+        cmpR1c2: '独立桌面端 / 云端托管',
+        cmpR1c3: '✗ 必须开多个独立窗口',
+        cmpR1c4: '✗ 全局共用一份 Cookie',
         cmpR2: '按会话分组隔离自定义 Header',
+        cmpR2c1: '✓ 按分组原生内置',
+        cmpR2c2: '✗ 不支持',
+        cmpR2c3: '每个 Profile 单独装插件',
+        cmpR2c4: '✗ 极易串页误伤线上',
         cmpR3: '无调试提示条 & 普通标签页 0ms 零侵入',
+        cmpR3c1: '✓ 纯 Manifest V3',
         cmpR4: '专属 F12 DevTools 隔离数据检查面板',
+        cmpR4c1: '✓ Cookie / 存储 / Header',
+        cmpR4c2: '✗ 不支持',
+        cmpR4c3: '✓ 浏览器原生',
+        cmpR4c4: '✗ 不支持',
         cmpR5: '100% 本地优先（无需注册云账号）',
+        cmpR5c1: '✓ 零埋点零上传',
+        cmpR5c2: '✗ 需注册账号 + 云同步',
+        cmpR5c4: '视插件而定 / 含广告',
         cmpR6: '价格模式',
+        cmpR6c1: '免费（无限临时 + 2 持久）/ ¥19.9 早鸟买断',
+        cmpR6c2: '约 $19 / 月订阅',
+        cmpR6c3: '免费',
+        cmpR6c4: '下架或 $6+ / 月',
         priceTitle: '极简透明，一次买断无订阅',
         priceSub: '免费版不限时长、不阉割任何核心功能，先在你的真实业务系统里跑通 2 个账号，满意后再一次性解锁无限分组。',
         pFreeTitle: '免费版 Free',
