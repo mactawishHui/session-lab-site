@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Session Lab — Multi-Account Chrome Tab Groups · Zero Debug Banner</title>
+  <meta name="description" content="Isolate multi-account cookies, web storage, and custom HTTP headers per Chrome Tab Group. Pure Manifest V3, zero debug banner, zero intrusion on ordinary tabs, and a built-in DevTools panel.">
+  <link rel="icon" type="image/png" href="assets/icon-128.png">
+  <style>
+    :root {
+      --bg: #f5f7f3;
+      --surface: #ffffff;
+      --surface-soft: #edf2eb;
+      --surface-mint: #e3eee7;
+      --border: #d5dfd7;
+      --border-strong: #b6cabd;
+      --ink: #192d24;
+      --ink-soft: #4c6257;
+      --muted: #687c71;
+      --accent: #216345;
+      --accent-hover: #184d35;
+      --accent-deep: #133b29;
+      --amber: #9b6b1d;
+      --amber-bg: #fcf6ea;
+      --radius: 14px;
+      --shadow: 0 12px 34px rgba(20, 48, 35, 0.07);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 85% -60px, rgba(33, 99, 69, 0.09), transparent 70%),
+        radial-gradient(700px 360px at 8% 120px, rgba(33, 99, 69, 0.05), transparent 70%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(245, 247, 243, 0.88);
+      border-bottom: 1px solid rgba(213, 223, 215, 0.85);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .brand .ver {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+    .nav-links a { color: var(--ink-soft); font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .lang-toggle button {
+      border: 0;
+      background: transparent;
+      padding: 5px 10px;
+      font: 600 12px/1 inherit;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .lang-toggle button.active { background: var(--accent); color: #fff; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease;
+    }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 6px 18px rgba(33, 99, 69, 0.22);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 8px; }
+
+    /* Hero */
+    .hero { padding: 72px 0 56px; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+    .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    h1 {
+      margin: 0 auto 18px;
+      max-width: 820px;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.12;
+      letter-spacing: -0.028em;
+      color: var(--ink);
+    }
+    h1 span { color: var(--accent); }
+    .hero-sub {
+      margin: 0 auto 28px;
+      max-width: 670px;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+    }
+    .hero-cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .hero-meta {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hero-meta span::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+
+    /* Visual Mockup */
+    .mockup-shell {
+      margin: 44px auto 0;
+      max-width: 960px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(20, 48, 35, 0.11);
+      overflow: hidden;
+      text-align: left;
+    }
+    .chrome-bar {
+      background: #e9efe9;
+      padding: 10px 14px 0;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .lights { display: flex; gap: 6px; padding-bottom: 11px; margin-right: 6px; }
+    .lights i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .lights i:nth-child(1) { background: #ec6a5e; }
+    .lights i:nth-child(2) { background: #f4bf4f; }
+    .lights i:nth-child(3) { background: #61c554; }
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 9px 9px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      background: rgba(255,255,255,0.55);
+      white-space: nowrap;
+    }
+    .tab-pill.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 -1px 0 var(--border);
+    }
+    .group-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      margin-bottom: 5px;
+      border-radius: 6px;
+      color: #fff;
+    }
+    .chip-green { background: #216345; }
+    .chip-teal { background: #1e6c78; }
+    .tab-group-wrap {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 3px 6px 0;
+      border-top: 2px solid #216345;
+      border-radius: 8px 8px 0 0;
+      background: rgba(33, 99, 69, 0.08);
+    }
+    .tab-group-wrap.teal {
+      border-top-color: #1e6c78;
+      background: rgba(30, 108, 120, 0.08);
+    }
+    .chrome-omnibox {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .url-bar {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink-soft);
+      font-size: 12px;
+    }
+    .no-banner-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e7f4ec;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      background: #fafcf9;
+    }
+    .mockup-left {
+      padding: 20px;
+      border-right: 1px solid var(--border);
+    }
+    .mockup-right {
+      padding: 18px;
+      background: var(--bg);
+    }
+    .mini-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .mini-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .mini-table th, .mini-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e6ede7;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .mini-table th { color: var(--muted); font-family: inherit; font-weight: 600; background: #fafcf9; }
+    .mini-table tr:last-child td { border-bottom: 0; }
+    .badge-sm {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .popup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .popup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-top: 1px solid #e6ede7;
+      font-size: 12.5px;
+    }
+    .popup-row:first-of-type { border-top: 0; }
+    .header-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink);
+    }
+
+    /* Sections */
+    section { padding: 64px 0; scroll-margin-top: 72px; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 40px; }
+    .sec-head h2 { margin: 0 0 10px; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -0.02em; }
+    .sec-head p { margin: 0; color: var(--ink-soft); font-size: 15.5px; }
+
+    /* Proof Strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 34px;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+    .metric strong { display: block; font-size: 26px; color: var(--accent); letter-spacing: -0.02em; }
+    .metric span { font-size: 12.5px; color: var(--muted); }
+
+    /* Feature Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card .icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+
+    /* Comparison Table */
+    .compare-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    .compare { width: 100%; border-collapse: collapse; min-width: 680px; }
+    .compare th, .compare td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 14px;
+    }
+    .compare th { background: var(--surface-soft); font-weight: 700; color: var(--ink); }
+    .compare th.hl, .compare td.hl { background: #edf5ef; font-weight: 600; color: var(--accent-deep); }
+    .compare tr:last-child td { border-bottom: 0; }
+    .yes { color: var(--accent); font-weight: 700; }
+    .no { color: #9c4a42; }
+    .mid { color: var(--amber); }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .price-card.featured {
+      border: 2px solid var(--accent);
+      background: linear-gradient(180deg, #f3faf5 0%, #ffffff 34%);
+    }
+    .ribbon {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .price-card h3 { margin: 0 0 6px; font-size: 19px; }
+    .price-desc { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); min-height: 44px; }
+    .price-amount { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .price-amount .num { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+    .price-amount .strike { font-size: 17px; color: var(--muted); text-decoration: line-through; }
+    .price-amount .unit { font-size: 13px; color: var(--muted); }
+    .price-alt { font-size: 12.5px; color: var(--accent); font-weight: 600; margin-bottom: 18px; }
+    .price-list { list-style: none; padding: 0; margin: 0 0 24px; flex: 1; }
+    .price-list li {
+      padding: 6px 0;
+      font-size: 14px;
+      color: var(--ink-soft);
+      display: flex;
+      gap: 8px;
+    }
+    .price-list li::before { content: "✓"; color: var(--accent); font-weight: 800; flex-shrink: 0; }
+    .pay-stack { display: flex; flex-direction: column; gap: 9px; }
+    .pay-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* FAQ */
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    details.faq {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    details.faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.faq summary::after { content: "+"; font-size: 18px; color: var(--accent); }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot-links a { color: var(--ink-soft); }
+    .foot-links a:hover { color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent-deep);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .2s ease;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .mockup-body, .grid-3, .pricing-grid, .faq-grid { grid-template-columns: 1fr; }
+      .mockup-left { border-right: 0; border-bottom: 1px solid var(--border); }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <img src="assets/icon-128.png" alt="Session Lab icon">
+        <span>Session Lab</span>
+        <span class="ver">v2.0</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#compare" data-i18n="navCompare">Compare</a>
+        <a href="#pricing" data-i18n="navPricing">Pricing</a>
+        <a href="#faq" data-i18n="navFaq">FAQ</a>
+        <a href="privacy.html" data-i18n="navPrivacy">Privacy</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="btnEn" class="active" type="button">EN</button>
+          <button id="btnZh" type="button">中文</button>
+        </div>
+        <a id="navInstall" class="btn btn-primary btn-sm" href="#pricing" data-i18n="navCta">Get Extension</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="dot"></span>
+          <span data-i18n="eyebrow">Pure Manifest V3 · Zero Debug Banner · 100% Local-First</span>
+        </div>
+        <h1 data-i18n-html="heroTitle">Multi-Account Chrome Tab Groups.<br><span>Built for Developers &amp; QA.</span></h1>
+        <p class="hero-sub" data-i18n="heroSub">
+          Isolate cookies, web storage, and custom HTTP headers per Chrome Tab Group in the same window — without Chrome's debugger banner, without touching ordinary tabs, and with a dedicated F12 DevTools panel.
+        </p>
+        <div class="hero-cta">
+          <a id="heroInstall" class="btn btn-primary" href="#pricing" data-i18n="heroCtaPrimary">Install for Chrome (Free up to 2 Sessions)</a>
+          <a class="btn" href="#pricing" data-i18n="heroCtaSecondary">See One-Time Pro Pricing</a>
+        </div>
+        <div class="hero-meta">
+          <span data-i18n="meta1">No $19/mo subscription</span>
+          <span data-i18n="meta2">0 ms overhead on ordinary tabs</span>
+          <span data-i18n="meta3">Zero cloud upload or telemetry</span>
+          <span data-i18n="meta4">WebSocket, SSE &amp; Keep Log intact</span>
+        </div>
+
+        <div class="mockup-shell" aria-label="Session Lab Workspace Preview">
+          <div class="chrome-bar">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <div class="tab-pill">Ordinary Tab · Normal Profile</div>
+            <div class="tab-group-wrap">
+              <span class="group-chip chip-green">Admin · Prod</span>
+              <div class="tab-pill active">Dashboard (admin@acme.dev)</div>
+            </div>
+            <div class="tab-group-wrap teal">
+              <span class="group-chip chip-teal">QA · Gray Lane</span>
+              <div class="tab-pill">Orders (qa_02@acme.dev)</div>
+            </div>
+          </div>
+          <div class="chrome-omnibox">
+            <div class="url-bar">https://console.acme.dev/orders?env=staging</div>
+            <div class="no-banner-tag" data-i18n="noBannerBadge">✓ No "started debugging this browser" banner</div>
+          </div>
+          <div class="mockup-body">
+            <div class="mockup-left">
+              <div class="mini-panel">
+                <div class="mini-panel-head">
+                  <span>F12 DevTools → Session Lab Panel</span>
+                  <span style="color:#4c6257;font-weight:500">Group: QA · Gray Lane</span>
+                </div>
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Cookie / Storage</th>
+                      <th>Isolated Value</th>
+                      <th>Flags</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>sid_auth</td>
+                      <td>qa_02_8f91c…</td>
+                      <td><span class="badge-sm">HttpOnly</span> <span class="badge-sm">Secure</span></td>
+                    </tr>
+                    <tr>
+                      <td>csrf_token</td>
+                      <td>tkn_gray_4a20</td>
+                      <td><span class="badge-sm">SameSite=Lax</span></td>
+                    </tr>
+                    <tr>
+                      <td>localStorage.role</td>
+                      <td>"reviewer_l2"</td>
+                      <td><span class="badge-sm">Isolated</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;font-size:12px;color:#4c6257;">
+                <span class="badge-sm">Network Keep Log ✓</span>
+                <span class="badge-sm">Sources Breakpoints ✓</span>
+                <span class="badge-sm">WebSocket &amp; SSE ✓</span>
+                <span class="badge-sm">Ordinary Tabs 0 Rules ✓</span>
+              </div>
+            </div>
+            <div class="mockup-right">
+              <div class="popup-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:13.5px;color:#192d24;">Session Lab <span style="color:#687c71;font-weight:500;font-size:11.5px;">v2.0</span></strong>
+                  <span class="badge-sm" style="background:#216345;color:#fff;border-color:#216345;">Pro · Unlimited</span>
+                </div>
+                <div class="popup-row">
+                  <span><strong>Admin · Prod</strong></span>
+                  <span style="color:#216345;font-size:11.5px;">2 tabs · Active</span>
+                </div>
+                <div class="popup-row">
+                  <span><strong>QA · Gray Lane</strong></span>
+                  <span style="color:#216345;font-size:11.5px;">1 tab · 2 Headers</span>
+                </div>
+                <div class="header-chip">
+                  <span>☑ x-env</span>
+                  <span style="color:#216345;">gray-lane-b</span>
+                </div>
+                <div class="header-chip">
+                  <span>☑ x-feature-flag</span>
+                  <span style="color:#216345;">checkout_v3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <strong>0 ms</strong>
+            <span data-i18n="metric1">Overhead on ordinary Chrome tabs</span>
+          </div>
+          <div class="metric">
+            <strong>0</strong>
+            <span data-i18n="metric2">Debugger banners or warning bars</span>
+          </div>
+          <div class="metric">
+            <strong>45 / 45</strong>
+            <span data-i18n="metric3">302 Set-Cookie redirect stress tests passed</span>
+          </div>
+          <div class="metric">
+            <strong>100%</strong>
+            <span data-i18n="metric4">Local storage · zero external telemetry</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 data-i18n="featTitle">Engineered for Real Debugging Workflows</h2>
+          <p data-i18n="featSub">Built out of daily multi-account &amp; gray-release testing pain — not another flaky cookie swapper.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="icon-box">01</div>
+            <h3 data-i18n="f1t">Zero-Intrusion Ordinary Tabs</h3>
+            <p data-i18n="f1d">All DNR rules strictly bind to managed tab IDs. Your normal Chrome browsing never touches a redirect gate, never gets wrapped prototypes, and never writes stray keys to Profile storage.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">02</div>
+            <h3 data-i18n="f2t">Pure MV3 · No Debug Banner</h3>
+            <p data-i18n="f2d">No chrome.debugger permission and no scary top warning bar you can accidentally dismiss. Uses tab-scoped declarativeNetRequest + synchronous Server-Timing handoff at document_start.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">03</div>
+            <h3 data-i18n="f3t">Dedicated F12 DevTools Panel</h3>
+            <p data-i18n="f3d">Keep native Network Keep Log, Sources breakpoints, WebSocket, SSE, and Dedicated Workers intact — plus open F12 → Session Lab to live-edit each group's isolated cookies, storage, and headers.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">04</div>
+            <h3 data-i18n="f4t">Per-Group Custom HTTP Headers</h3>
+            <p data-i18n="f4d">Stop leaking ModHeader rules across tabs. Attach x-env, x-lane, or auth override headers exclusively to a single tab group with instant toggle and autosave.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">05</div>
+            <h3 data-i18n="f5t">Inherit Login &amp; Switch Instantly</h3>
+            <p data-i18n="f5d">Click "New Session · Inherit Login" to clone your current cookies and storage into a fresh Chrome Tab Group, then switch test accounts side-by-side without juggling extra browser windows.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">06</div>
+            <h3 data-i18n="f6t">Close, Save &amp; Restore Workspaces</h3>
+            <p data-i18n="f6d">Suspend a whole tab group with per-tab sessionStorage and deduplicated tab history, then restore the entire workspace in one click. Pro adds encrypted AES-256-GCM JSON backup export/import.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 data-i18n="cmpTitle">Why Developers Switch to Session Lab</h2>
+          <p data-i18n="cmpSub">An honest side-by-side comparison with existing tools.</p>
+        </div>
+        <div class="compare-wrap">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th data-i18n="cmpCol0">Capability</th>
+                <th class="hl">Session Lab v2.0</th>
+                <th>SessionBox One</th>
+                <th>Chrome Profiles</th>
+                <th>ModHeader + Cookie Ext</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="cmpR1">Same-window Tab Group multi-login</td>
+                <td class="hl"><span class="yes">✓ Native Tab Groups</span></td>
+                <td><span class="mid">Desktop app / cloud</span></td>
+                <td><span class="no">✗ Separate windows</span></td>
+                <td><span class="no">✗ Global profile jar</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="cmpR2">Per-session isolated custom HTTP headers</td>
+                <td class="hl"><span class="yes">✓ Built-in per group</span></td>
+                <td><span class="no">✗ No</span></td>
+                <td><span class="mid">Install ext per profile</span></td>
+                <td><span class="no">✗ Leaks across tabs</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="cmpR3">Zero top debug banner &amp; 0 ms ordinary tabs</td>
+                <td class="hl"><span class="yes">✓ Pure MV3</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="cmpR4">Dedicated F12 DevTools isolated inspector</td>
+                <td class="hl"><span class="yes">✓ Cookies/Storage/Headers</span></td>
+                <td><span class="no">✗ No</span></td>
+                <td><span class="yes">✓ Native</span></td>
+                <td><span class="no">✗ No</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="cmpR5">100% local-first (zero cloud account required)</td>
+                <td class="hl"><span class="yes">✓ Zero telemetry</span></td>
+                <td><span class="no">✗ Account + cloud sync</span></td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="mid">Varies / ad-supported</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="cmpR6">Pricing</td>
+                <td class="hl"><strong>Free (∞ Temp + 2 Saved) / $4.99 Early Bird</strong></td>
+                <td>~$19 / month</td>
+                <td>Free</td>
+                <td>Removed / $6+ mo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 data-i18n="priceTitle">Simple, Honest One-Time Pricing</h2>
+          <p data-i18n="priceSub">Try 100% of features free on your real staging &amp; production systems first. Pay once only when you need 3+ concurrent sessions.</p>
+        </div>
+        <div class="pricing-grid">
+          <!-- Free -->
+          <div class="price-card">
+            <h3 data-i18n="pFreeTitle">Free</h3>
+            <p class="price-desc" data-i18n="pFreeDesc">Verify compatibility on your real apps with zero time limit.</p>
+            <div class="price-amount">
+              <span class="num">$0</span>
+              <span class="unit" data-i18n="pFreeUnit">forever</span>
+            </div>
+            <div class="price-alt" data-i18n="pFreeAlt">¥0 永久免费体验完整功能</div>
+            <ul class="price-list">
+              <li data-i18n="pf1">Up to 2 saved session groups</li>
+              <li data-i18n="pf2">100% full cookie, storage &amp; Header isolation</li>
+              <li data-i18n="pf3">Zero debug banner &amp; zero ordinary-tab overhead</li>
+              <li data-i18n="pf4">Built-in F12 DevTools Session Lab panel</li>
+              <li data-i18n="pf5">Tab history &amp; full-group restore</li>
+            </ul>
+            <div class="pay-stack">
+              <a id="btnInstallFree" class="btn" href="#install-pending" data-i18n="pFreeBtn">Add to Chrome (Free)</a>
+            </div>
+          </div>
+
+          <!-- Pro -->
+          <div class="price-card featured">
+            <span class="ribbon" data-i18n="pProRibbon">Launch Early Bird</span>
+            <h3 data-i18n="pProTitle">Pro · Lifetime</h3>
+            <p class="price-desc" data-i18n="pProDesc">For frontend, backend &amp; QA engineers switching 3+ test accounts daily.</p>
+            <div class="price-amount">
+              <span class="num">$4.99</span>
+              <span class="strike">$14.99</span>
+              <span class="unit" data-i18n="pOnce">one-time</span>
+            </div>
+            <div class="price-alt" data-i18n="pProAlt">国内创世早鸟 ¥19.9 买断（限前 30 席，原价 ¥39 · 支付宝/微信直购）</div>
+            <ul class="price-list">
+              <li data-i18n="pp1"><strong>Unlimited</strong>&nbsp;saved &amp; concurrent sessions</li>
+              <li data-i18n="pp2">Encrypted JSON backup Export / Import (AES-256-GCM)</li>
+              <li data-i18n="pp3">100% offline ECDSA P-256 license activation</li>
+              <li data-i18n="pp4">All v2.x updates included — zero recurring fees</li>
+              <li data-i18n="pp5">Works offline &amp; in corporate intranet Chrome</li>
+            </ul>
+            <div class="pay-stack">
+              <a id="btnBuyProGlobal" class="btn btn-primary" href="#checkout-global-pro" data-i18n="pProBtnGlobal">Buy Pro License ($4.99 Early Bird)</a>
+              <a id="btnBuyProCn" class="btn" href="#checkout-cn-pro" data-i18n="pProBtnCn">国内购买 Pro 激活码（¥19.9 创世早鸟）</a>
+            </div>
+          </div>
+
+          <!-- Team -->
+          <div class="price-card">
+            <h3 data-i18n="pTeamTitle">Team · 5 Seats</h3>
+            <p class="price-desc" data-i18n="pTeamDesc">Equip your QA or frontend squad with offline keys &amp; intranet ZIP support.</p>
+            <div class="price-amount">
+              <span class="num">$49</span>
+              <span class="strike">$75</span>
+              <span class="unit" data-i18n="pOnce2">one-time</span>
+            </div>
+            <div class="price-alt" data-i18n="pTeamAlt">国内团队 5 人授权包 ¥149 买断</div>
+            <ul class="price-list">
+              <li data-i18n="pt1">5 independent offline Pro license keys</li>
+              <li data-i18n="pt2">Everything in Pro Lifetime for every seat</li>
+              <li data-i18n="pt3">Encrypted session snapshot sharing across teammates</li>
+              <li data-i18n="pt4">Offline developer-mode ZIP for air-gapped intranets</li>
+              <li data-i18n="pt5">Priority issue &amp; compatibility support</li>
+            </ul>
+            <div class="pay-stack">
+              <a id="btnBuyTeamGlobal" class="btn" href="#checkout-global-team" data-i18n="pTeamBtnGlobal">Buy 5-Seat Pack ($49 USD)</a>
+              <a id="btnBuyTeamCn" class="btn" href="#checkout-cn-team" data-i18n="pTeamBtnCn">国内购买 5 人团队包（¥149）</a>
+            </div>
+          </div>
+        </div>
+        <p class="pay-note" data-i18n="payNote">
+          Instant license key delivery (SLAB-PRO-…). Paste into Session Lab → Plan Pill → Activate Pro. 100% offline verification, no account required.
+        </p>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 data-i18n="faqTitle">Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-grid">
+          <details class="faq" open>
+            <summary data-i18n="q1">Does Session Lab show Chrome's "started debugging this browser" bar?</summary>
+            <p data-i18n="a1">No. Version 2.0 completely removed chrome.debugger. It runs on pure Manifest V3 declarativeNetRequest + Server-Timing handoff, so there is never a yellow debugging banner.</p>
+          </details>
+          <details class="faq" open>
+            <summary data-i18n="q2">Does it slow down or touch my ordinary Chrome tabs?</summary>
+            <p data-i18n="a2">Never. Every network rule is strictly scoped to managed tabIds. Ordinary tabs bypass all rules (0 ms overhead), never redirect, and exit our document_start script on line 1 with zero prototype changes.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="q3">Is this an anti-detect fingerprint browser for ad/social farming?</summary>
+            <p data-i18n="a3">No — Session Lab is purposefully built for web developers, QA testers, and multi-account work dashboards inside native Chrome. It isolates cookies, storage, cache, and custom headers, not hardware fingerprints or proxy IPs.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="q4">Do you collect my cookies, tokens, or browsing history?</summary>
+            <p data-i18n="a4">Zero data leaves your device. Everything lives locally in Chrome's extension storage, Pro keys verify offline using Web Crypto ECDSA P-256, and there is zero analytics or telemetry. Read our full Privacy Policy below.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="q5">What are the known Chromium MV3 boundaries?</summary>
+            <p data-i18n="a5">We stay transparent: WebSocket, Dedicated Worker, and SSE work natively inside managed tabs, while SharedWorker, ServiceWorker, and window.cookieStore are disabled inside managed tabs so they cannot leak across the global Profile jar.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="q6">How does the Pro license key work after purchase?</summary>
+            <p data-i18n="a6">Right after checkout you receive a signed key starting with SLAB-PRO-…. Open the Session Lab popup, click the "Free 2/2" badge, paste the key, and click Activate Pro. Works completely offline.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <div>© 2026 Session Lab · Local-First Chrome Extension</div>
+      <div class="foot-links">
+        <a href="privacy.html" data-i18n="footPrivacy">Privacy Policy</a>
+        <a href="#pricing" data-i18n="footPricing">Pricing</a>
+        <a id="footSupport" href="mailto:support@example.com" data-i18n="footContact">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    // =========================================================================
+    // DEPLOYMENT CONFIG — Replace these URLs once Chrome Web Store / Payment links are live
+    // =========================================================================
+    const CONFIG = {
+      cwsUrl: '',               // e.g. 'https://chromewebstore.google.com/detail/session-lab/YOUR_EXT_ID'
+      globalProUrl: '',         // Creem checkout link (Lemon Squeezy closed Nov 2026) e.g. 'https://www.creem.io/payment/...'
+      globalTeamUrl: '',        // Creem 5-seat team checkout link
+      cnProUrl: '',             // 面包多 checkout link e.g. 'https://mbd.pub/o/bread/...'
+      cnTeamUrl: '',            // 面包多 5-seat team checkout link
+      supportEmail: 'mactawish@users.noreply.github.com'
+    };
+
+    const COPY = {
+      en: {
+        navFeatures: 'Features',
+        navCompare: 'Compare',
+        navPricing: 'Pricing',
+        navFaq: 'FAQ',
+        navPrivacy: 'Privacy',
+        navCta: 'Get Extension',
+        eyebrow: 'Pure Manifest V3 · Zero Debug Banner · 100% Local-First',
+        heroTitle: 'Multi-Account Chrome Tab Groups.<br><span>Built for Developers &amp; QA.</span>',
+        heroSub: 'Isolate cookies, web storage, and custom HTTP headers per Chrome Tab Group in the same window — without Chrome\'s debugger banner, without touching ordinary tabs, and with a dedicated F12 DevTools panel.',
+        heroCtaPrimary: 'Install for Chrome (Free up to 2 Sessions)',
+        heroCtaSecondary: 'See One-Time Pro Pricing',
+        meta1: 'No $19/mo subscription',
+        meta2: '0 ms overhead on ordinary tabs',
+        meta3: 'Zero cloud upload or telemetry',
+        meta4: 'WebSocket, SSE & Keep Log intact',
+        noBannerBadge: '✓ No "started debugging this browser" banner',
+        metric1: 'Overhead on ordinary Chrome tabs',
+        metric2: 'Debugger banners or warning bars',
+        metric3: '302 Set-Cookie redirect stress tests passed',
+        metric4: 'Local storage · zero external telemetry',
+        featTitle: 'Engineered for Real Debugging Workflows',
+        featSub: 'Built out of daily multi-account & gray-release testing pain — not another flaky cookie swapper.',
+        f1t: 'Zero-Intrusion Ordinary Tabs',
+        f1d: 'All DNR rules strictly bind to managed tab IDs. Your normal Chrome browsing never touches a redirect gate, never gets wrapped prototypes, and never writes stray keys to Profile storage.',
+        f2t: 'Pure MV3 · No Debug Banner',
+        f2d: 'No chrome.debugger permission and no scary top warning bar you can accidentally dismiss. Uses tab-scoped declarativeNetRequest + synchronous Server-Timing handoff at document_start.',
+        f3t: 'Dedicated F12 DevTools Panel',
+        f3d: 'Keep native Network Keep Log, Sources breakpoints, WebSocket, SSE, and Dedicated Workers intact — plus open F12 → Session Lab to live-edit each group\'s isolated cookies, storage, and headers.',
+        f4t: 'Per-Group Custom HTTP Headers',
+        f4d: 'Stop leaking ModHeader rules across tabs. Attach x-env, x-lane, or auth override headers exclusively to a single tab group with instant toggle and autosave.',
+        f5t: 'Clean Sessions, Clone Login & 9-Color Groups',
+        f5d: 'Start fresh with "+ New Clean Session" (zero risk of kicking out your main account on sign-out), clone an existing login when needed, color-code Prod/Staging/QA across 9 Chrome Tab Group colors, or right-click any link to open in an isolated sandbox.',
+        f6t: 'Unlimited Temp Sandboxes & Encrypted Backups',
+        f6d: 'Spin up unlimited disposable Temporary Sandboxes for free (auto-wiped on close), suspend persistent groups with full tab history, or unlock Pro for unlimited saved groups and AES-256-GCM encrypted backup export/import.',
+        cmpTitle: 'Why Developers Switch to Session Lab',
+        cmpSub: 'An honest side-by-side comparison with existing tools.',
+        cmpCol0: 'Capability',
+        cmpR1: 'Same-window Tab Group multi-login',
+        cmpR2: 'Per-session isolated custom HTTP headers',
+        cmpR3: 'Zero top debug banner & 0 ms ordinary tabs',
+        cmpR4: 'Dedicated F12 DevTools isolated inspector',
+        cmpR5: '100% local-first (zero cloud account required)',
+        cmpR6: 'Pricing',
+        priceTitle: 'Simple, Honest One-Time Pricing',
+        priceSub: 'Try 100% of features free on your real staging & production systems first. Pay once only when you need 3+ concurrent sessions.',
+        pFreeTitle: 'Free',
+        pFreeDesc: 'Verify compatibility on your real apps with zero time limit.',
+        pFreeUnit: 'forever',
+        pFreeAlt: '¥0 forever · 100% full features on 2 sessions',
+        pf1: 'Unlimited Temporary Sandboxes + 2 saved sessions',
+        pf2: '9-color Tab Groups + right-click "Open link in Session"',
+        pf3: '100% full cookie, storage & per-group Header isolation',
+        pf4: 'Built-in F12 DevTools Session Lab panel (zero debug banner)',
+        pf5: 'Tab history & full-group restore',
+        pFreeBtn: 'Add to Chrome (Free)',
+        pProRibbon: 'Founding Early Bird · 30 Seats',
+        pProTitle: 'Pro · Lifetime',
+        pProDesc: 'For frontend, backend & QA engineers switching 3+ test accounts daily.',
+        pOnce: 'one-time',
+        pProAlt: 'CN Founding Early Bird ¥19.9 one-time (regular ¥39 · Alipay/WeChat)',
+        pp1: 'Unlimited saved & concurrent sessions',
+        pp2: 'Encrypted JSON backup Export / Import (AES-256-GCM)',
+        pp3: '100% offline ECDSA P-256 license activation',
+        pp4: 'All v2.x updates included — zero recurring fees',
+        pp5: 'Works offline & in corporate intranet Chrome',
+        pProBtnGlobal: 'Buy Pro License ($4.99 Early Bird)',
+        pProBtnCn: 'Buy in China via Alipay/WeChat (¥19.9)',
+        pTeamTitle: 'Team · 5 Seats',
+        pTeamDesc: 'Equip your QA or frontend squad with offline keys & intranet ZIP support.',
+        pOnce2: 'one-time',
+        pTeamAlt: 'CN 5-Seat Team Pack ¥149 one-time',
+        pt1: '5 independent offline Pro license keys',
+        pt2: 'Everything in Pro Lifetime for every seat',
+        pt3: 'Encrypted session snapshot sharing across teammates',
+        pt4: 'Offline developer-mode ZIP for air-gapped intranets',
+        pt5: 'Priority issue & compatibility support',
+        pTeamBtnGlobal: 'Buy 5-Seat Pack ($49 USD)',
+        pTeamBtnCn: 'Buy CN 5-Seat Pack (¥149)',
+        payNote: 'Instant license key delivery (SLAB-PRO-…). Paste into Session Lab → Plan Pill → Activate Pro. 100% offline verification, no account required.',
+        faqTitle: 'Frequently Asked Questions',
+        q1: 'Does Session Lab show Chrome\'s "started debugging this browser" bar?',
+        a1: 'No. Version 2.0 completely removed chrome.debugger. It runs on pure Manifest V3 declarativeNetRequest + Server-Timing handoff, so there is never a yellow debugging banner.',
+        q2: 'Does it slow down or touch my ordinary Chrome tabs?',
+        a2: 'Never. Every network rule is strictly scoped to managed tabIds. Ordinary tabs bypass all rules (0 ms overhead), never redirect, and exit our document_start script on line 1 with zero prototype changes.',
+        q3: 'Is this an anti-detect fingerprint browser for ad/social farming?',
+        a3: 'No — Session Lab is purposefully built for web developers, QA testers, and multi-account work dashboards inside native Chrome. It isolates cookies, storage, cache, and custom headers, not hardware fingerprints or proxy IPs.',
+        q4: 'Do you collect my cookies, tokens, or browsing history?',
+        a4: 'Zero data leaves your device. Everything lives locally in Chrome\'s extension storage, Pro keys verify offline using Web Crypto ECDSA P-256, and there is zero analytics or telemetry. Read our full Privacy Policy below.',
+        q5: 'What are the known Chromium MV3 boundaries?',
+        a5: 'We stay transparent: WebSocket, Dedicated Worker, and SSE work natively inside managed tabs, while SharedWorker, ServiceWorker, and window.cookieStore are disabled inside managed tabs so they cannot leak across the global Profile jar.',
+        q6: 'How does the Pro license key work after purchase?',
+        a6: 'Right after checkout you receive a signed key starting with SLAB-PRO-…. Open the Session Lab popup, click the "Free 2/2" badge, paste the key, and click Activate Pro. Works completely offline.',
+        footPrivacy: 'Privacy Policy',
+        footPricing: 'Pricing',
+        footContact: 'Support',
+        pendingCws: 'Chrome Web Store listing is currently in review — check back shortly!',
+        pendingPay: 'Checkout link is being connected — live shortly!'
+      },
+      zh: {
+        navFeatures: '核心能力',
+        navCompare: '方案对比',
+        navPricing: '买断定价',
+        navFaq: '常见问题',
+        navPrivacy: '隐私政策',
+        navCta: '安装扩展',
+        eyebrow: '纯 Manifest V3 · 无顶部调试黄条 · 100% 本地隐私',
+        heroTitle: 'Chrome 原生标签页分组多账号隔离<br><span>专为前后端研发与 QA 打造</span>',
+        heroSub: '在同一个 Chrome 窗口里，按标签页分组隔离 Cookie、Web Storage 与自定义 HTTP Header —— 彻底消除顶部调试提示条、普通标签页 0ms 零侵入，并内置 F12 专属 DevTools 面板。',
+        heroCtaPrimary: '免费安装 Chrome 扩展（免费版支持 2 个分组）',
+        heroCtaSecondary: '查看终身买断价格',
+        meta1: '拒绝 $19/月 昂贵订阅',
+        meta2: '普通标签页 0 ms 延迟、零拦截',
+        meta3: '零云端上传、零统计埋点',
+        meta4: '原生支持 WebSocket / SSE / Keep Log',
+        noBannerBadge: '✓ 彻底告别 "started debugging this browser" 提示条',
+        metric1: '普通 Chrome 标签页额外开销',
+        metric2: '顶部调试提示条 / 误点断线风险',
+        metric3: '302 Set-Cookie 重定向压测通过率',
+        metric4: '纯本地存储 · 零外部数据上传',
+        featTitle: '为真实研发与联调场景而打磨',
+        featSub: '诞生于每天在测试账号和灰度泳道 Header 之间来回切换的真实痛点，而非粗糙的 Cookie 切换器。',
+        f1t: '普通标签页彻底零侵入',
+        f1d: '全部网络规则严格绑定到受管 tabIds。你日常刷网页绝不经过重定向入口、不挂任何规则、不修改页面原型链，不向 Profile 写入多余键。',
+        f2t: '纯 MV3 架构 · 零调试提示条',
+        f2d: '彻底移除 chrome.debugger 权限，告别刺眼且易误点的顶部调试条。采用 tab 级 DNR 规则 + document_start 同步 Server-Timing 传递实现原生级隔离。',
+        f3t: '完整 DevTools 兼容 + 专属 F12 面板',
+        f3d: '原生 Network Keep Log、Sources 断点、WebSocket、SSE 与 Dedicated Worker 全部无损可用；F12 新增 Session Lab 面板，直接增删改查当前分组的隔离 Cookie、Storage 与 Header。',
+        f4t: '按分组独立挂自定义 HTTP Header',
+        f4d: '彻底解决 ModHeader 全局生效误伤线上页面的烦恼。每个分组独立配置 x-env、x-lane、鉴权等请求头，一键勾选开关、自动保存。',
+        f5t: '空白新会话 + 继承登录 + 9 色分组 + 右键直开',
+        f5d: '默认「新建空白独立会话」绝不连累主号退出；按需一键继承当前登录；9 种原生标签页颜色一眼区分线上 Prod / 预发 Staging / 测试 QA；右键任意链接直接送进指定隔离会话。',
+        f6t: '无限次免费临时沙盒 & 加密备份导出',
+        f6d: '免费版不限次数开启“关即焚”临时沙盒；持久化分组支持整组保存与历史恢复；Pro 买断版解锁无限保存分组与 AES-256-GCM 密码加密 JSON 备份导出/导入。',
+        cmpTitle: '为什么研发和 QA 选择 Session Lab',
+        cmpSub: '与主流方案的坦诚横向对比。',
+        cmpCol0: '核心能力',
+        cmpR1: '同窗口原生标签页分组多开',
+        cmpR2: '按会话分组隔离自定义 Header',
+        cmpR3: '无调试提示条 & 普通标签页 0ms 零侵入',
+        cmpR4: '专属 F12 DevTools 隔离数据检查面板',
+        cmpR5: '100% 本地优先（无需注册云账号）',
+        cmpR6: '价格模式',
+        priceTitle: '极简透明，一次买断无订阅',
+        priceSub: '免费版不限时长、不阉割任何核心功能，先在你的真实业务系统里跑通 2 个账号，满意后再一次性解锁无限分组。',
+        pFreeTitle: '免费版 Free',
+        pFreeDesc: '零门槛在你的真实开发/测试环境里完整验证兼容性。',
+        pFreeUnit: '永久免费',
+        pFreeAlt: '完整体验全部核心能力，无广告无试用期限制',
+        pf1: '不限次临时沙盒 + 最多保存 2 个持久化分组',
+        pf2: '9 色标签分组 + 链接右键菜单直接隔离打开',
+        pf3: '100% 完整 Cookie、存储与按分组自定义 Header',
+        pf4: '内置 F12 DevTools 面板（零调试黄条）',
+        pf5: '标签页历史记录与整组保存恢复',
+        pFreeBtn: '添加到 Chrome（免费）',
+        pProRibbon: '创世早鸟 · 限前 30 席',
+        pProTitle: 'Pro · 个人终身买断',
+        pProDesc: '适合日常需要同时切换 3+ 测试账号、多环境灰度的前后端与 QA。',
+        pOnce: '一次买断',
+        pProAlt: '国内创世早鸟 ¥19.9 终身买断（原价 ¥39 · 支持支付宝/微信）',
+        pp1: '无限数量 Session 分组，无任何上限',
+        pp2: 'Pro 加密 JSON 备份导出/导入（AES-256-GCM）',
+        pp3: '100% 离线 ECDSA P-256 本地验签，无需联网验证',
+        pp4: '免费获赠全部 v2.x 后续更新，永不收月费',
+        pp5: '支持无梯子企业内网 Chrome 环境离线激活',
+        pProBtnGlobal: '海外购买 Pro 激活码 ($4.99 Early Bird)',
+        pProBtnCn: '国内购买 Pro 激活码（¥19.9 支付宝/微信）',
+        pTeamTitle: 'Team · 5 人团队包',
+        pTeamDesc: '适合 QA 测试组 / 前端团队团购，含离线激活码与内网离线安装包。',
+        pOnce2: '一次买断',
+        pTeamAlt: '国内团队 5 人授权包 ¥149 一次买断（人均不到 ¥30）',
+        pt1: '5 枚独立离线 Pro 永久激活码',
+        pt2: '每位成员均享有完整 Pro 终身权益',
+        pt3: '支持团队间加密导出/导入 Bug 复现会话快照',
+        pt4: '附赠内网离线加载安装包，无需访问商店',
+        pt5: '优先响应站点兼容与问题反馈',
+        pTeamBtnGlobal: '海外购买 5 人团队包 ($49 USD)',
+        pTeamBtnCn: '国内购买 5 人团队包（¥149）',
+        payNote: '付款后自动发放永久离线激活码（SLAB-PRO-…）。打开插件弹窗 → 点击右上角版本徽章 → 粘贴激活即可，全程本地验签，无需注册账号。',
+        faqTitle: '常见问题',
+        q1: '还会在 Chrome 顶部显示“正在调试此浏览器”的黄色提示条吗？',
+        a1: '完全不会！2.0 版本已彻底移除 chrome.debugger 权限，完全基于纯 Manifest V3 原生 API 实现，顶部永远不会再出现调试提示条，也不怕误点取消导致断线。',
+        q2: '平时刷普通网页会变慢或者被扩展过滤吗？',
+        a2: '绝对不会。所有网络规则严格绑定在受管分组的 tabIds 上，普通标签页 0 规则、0 重定向、0 原型链修改，内容脚本第一行直接退出。',
+        q3: '这是给跨境电商/社媒矩阵防关联用的指纹浏览器吗？',
+        a3: '不是。Session Lab 专注服务前后端研发、测试工程师与多账号工作台场景，提供原生 Chrome 内的 Cookie/存储/缓存/Header 隔离，不做硬件指纹伪装或代理 IP 池。',
+        q4: '我的登录 Cookie、Token 或浏览历史会上传到服务器吗？',
+        a4: '绝对不会。所有数据 100% 保存在你本机 Chrome 扩展存储中，激活码通过浏览器内置 Web Crypto 离线验签，无任何统计埋点或云端同步。可随时查阅完整《隐私政策》。',
+        q5: '纯 Manifest V3 架构下有哪些公开透明的边界？',
+        a5: '受管标签页内已原生支持 WebSocket、Dedicated Worker 和 SSE；为防止绕过单标签隔离污染主 Profile，受管标签页内仍禁用 SharedWorker、ServiceWorker 和 window.cookieStore。普通标签页则完全不受任何影响。',
+        q6: '买完 Pro 激活码怎么使用？',
+        a6: '支付成功后会自动收到一枚以 SLAB-PRO- 开头的签名激活码。打开 Session Lab 插件弹窗，点击右上角「免费 2/2」徽章，粘贴激活码点击激活即可永久解锁，全程离线生效。',
+        footPrivacy: '隐私政策',
+        footPricing: '价格方案',
+        footContact: '技术支持',
+        pendingCws: 'Chrome 商店审核提交中，即将上线！',
+        pendingPay: '收款发货通道配置中，即将开放购买！'
+      }
+    };
+
+    let currentLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+      document.getElementById('btnZh').classList.toggle('active', lang === 'zh');
+      const dict = COPY[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.getAttribute('data-i18n-html');
+        if (dict[k]) el.innerHTML = dict[k];
+      });
+    }
+
+    function wireLink(id, url, pendingKey) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (url) {
+        el.href = url;
+        el.target = '_blank';
+        el.rel = 'noopener';
+      } else {
+        el.addEventListener('click', e => {
+          e.preventDefault();
+          showToast(COPY[currentLang][pendingKey]);
+        });
+      }
+    }
+
+    document.getElementById('btnEn').addEventListener('click', () => applyLang('en'));
+    document.getElementById('btnZh').addEventListener('click', () => applyLang('zh'));
+    document.getElementById('footSupport').href = 'mailto:' + CONFIG.supportEmail;
+
+    wireLink('navInstall', CONFIG.cwsUrl, 'pendingCws');
+    wireLink('heroInstall', CONFIG.cwsUrl, 'pendingCws');
+    wireLink('btnInstallFree', CONFIG.cwsUrl, 'pendingCws');
+    wireLink('btnBuyProGlobal', CONFIG.globalProUrl, 'pendingPay');
+    wireLink('btnBuyProCn', CONFIG.cnProUrl, 'pendingPay');
+    wireLink('btnBuyTeamGlobal', CONFIG.globalTeamUrl, 'pendingPay');
+    wireLink('btnBuyTeamCn', CONFIG.cnTeamUrl, 'pendingPay');
+
+    applyLang(currentLang);
+  </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Session Lab</title>
+  <link rel="icon" type="image/png" href="assets/icon-128.png">
+  <style>
+    :root {
+      --bg: #f5f7f3;
+      --surface: #ffffff;
+      --border: #d5dfd7;
+      --ink: #192d24;
+      --ink-soft: #4c6257;
+      --muted: #687c71;
+      --accent: #216345;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 36px 24px 72px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .brand img { width: 26px; height: 26px; }
+    .back { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
+    .doc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 40px;
+      box-shadow: 0 10px 30px rgba(20, 48, 35, 0.06);
+    }
+    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 13.5px; margin: 0 0 28px; }
+    h2 {
+      margin: 30px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 20px;
+      color: var(--accent);
+    }
+    h3 { margin: 20px 0 8px; font-size: 16px; color: var(--ink); }
+    p { margin: 0 0 12px; color: var(--ink-soft); }
+    ul { margin: 0 0 14px; padding-left: 20px; color: var(--ink-soft); }
+    li { margin: 6px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      background: #edf2eb;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--ink);
+    }
+    @media (max-width: 640px) {
+      .doc { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="index.html">
+        <img src="assets/icon-128.png" alt="Session Lab">
+        <span>Session Lab</span>
+      </a>
+      <a class="back" href="index.html">← Back to Home / 返回首页</a>
+    </div>
+
+    <article class="doc">
+      <h1>Privacy Policy · 隐私政策</h1>
+      <p class="meta"><strong>Effective Date / 生效日期：</strong>2026-12-09 &nbsp;|&nbsp; Applies to: Session Lab Chrome Extension (v2.0+)</p>
+
+      <h2>English</h2>
+
+      <h3>1. Overview</h3>
+      <p><strong>Session Lab</strong> is a local-first Chrome extension that isolates cookies, web storage, and custom HTTP request headers per Chrome Tab Group. We do <strong>not</strong> collect, transmit, sell, or share any of your personal data, browsing history, cookies, headers, or authentication tokens.</p>
+
+      <h3>2. Data Stored Locally on Your Device</h3>
+      <p>To provide isolated multi-account sessions, Session Lab stores the following data <strong>exclusively in your browser's local extension storage (<code>chrome.storage.local</code> and <code>chrome.storage.session</code>)</strong>:</p>
+      <ul>
+        <li><strong>Session Group Configurations:</strong> Session names, pinned Home URLs, and per-group custom HTTP headers.</li>
+        <li><strong>Isolated Session State:</strong> Virtual cookie jars, <code>localStorage</code>, and <code>sessionStorage</code> snapshots belonging to each managed session group.</li>
+        <li><strong>Per-Session Tab History:</strong> Page titles, URLs, hostnames, and timestamps for tabs opened inside managed session groups (capped at 150 entries per group, stored locally only).</li>
+        <li><strong>Pro License Status:</strong> If you activate a Pro license key, your offline-verified license record is stored locally in <code>chrome.storage.local</code>.</li>
+      </ul>
+
+      <h3>3. Zero External Data Transmission</h3>
+      <ul>
+        <li><strong>No Analytics or Telemetry:</strong> Session Lab does not include Google Analytics, crash reporters, ad trackers, or third-party scripts.</li>
+        <li><strong>No Remote Code:</strong> All JavaScript, HTML, and CSS run 100% locally inside the installed extension package.</li>
+        <li><strong>Temporary Sandboxes:</strong> Ephemeral temporary sessions exist only in volatile session memory (<code>chrome.storage.session</code>) and are permanently wiped as soon as their last tab closes.</li>
+        <li><strong>Zero External Server Communication:</strong> Session Lab makes <strong>zero</strong> network requests to any developer server. Pro license keys (<code>SLAB-PRO-…</code>) are verified 100% offline using Chrome's built-in Web Crypto API (ECDSA P-256).</li>
+        <li><strong>Favicons:</strong> Session history icons are rendered using Chrome's built-in local <code>/_favicon/</code> cache API. No third-party favicon service is contacted.</li>
+      </ul>
+
+      <h3>4. User Control &amp; Deletion</h3>
+      <ul>
+        <li>You can delete any individual session group (along with all of its cookies, storage, headers, and history) directly inside the Session Lab popup.</li>
+        <li>Uninstalling Session Lab permanently removes all locally stored extension data from Chrome.</li>
+        <li>Pro backup files are exported locally to your disk at your explicit request and support optional password-based PBKDF2 + AES-256-GCM encryption.</li>
+      </ul>
+
+      <h3>5. Contact</h3>
+      <p>If you have privacy or security questions, please contact the developer via the support email listed on the Chrome Web Store listing page.</p>
+
+      <h2>简体中文</h2>
+
+      <h3>1. 概述</h3>
+      <p><strong>Session Lab</strong> 是一款完全本地优先（Local-First）的 Chrome 扩展程序，用于按 Chrome 原生标签页分组隔离多账号 Cookie、Web Storage 与自定义请求头。我们<strong>不会</strong>收集、上传、出售或与任何第三方共享您的个人数据、浏览历史、Cookie、自定义 Header 或登录凭据。</p>
+
+      <h3>2. 仅保存在本机的数据</h3>
+      <p>为实现多账号会话隔离，Session Lab 仅在您当前 Chrome 浏览器的本地扩展存储（<code>chrome.storage.local</code> 与 <code>chrome.storage.session</code>）中保存以下数据：</p>
+      <ul>
+        <li><strong>分组配置：</strong>分组名称、固定主页地址（Home URL）以及分组级自定义 HTTP Header。</li>
+        <li><strong>隔离会话状态：</strong>各受管分组独立的虚拟 Cookie Jar、<code>localStorage</code> 与 <code>sessionStorage</code> 快照。</li>
+        <li><strong>分组标签页历史：</strong>仅记录受管分组内打开过的页面标题、网址与访问时间（每组最多保留 150 条，纯本地存储）。</li>
+        <li><strong>Pro 许可状态：</strong>如您激活了 Pro 激活码，仅在本地存储已通过离线验签的许可状态。</li>
+      </ul>
+
+      <h3>3. 零外部数据传输</h3>
+      <ul>
+        <li><strong>无统计与遥测：</strong>不包含任何埋点、统计分析、广告追踪或第三方 SDK。</li>
+        <li><strong>无远程代码加载：</strong>所有运行代码均打包在扩展本体中，100% 本地执行。</li>
+        <li><strong>零外部服务器通信（默认模式）：</strong>默认状态下扩展不向任何开发者服务器发起网络请求；Pro 激活码（<code>SLAB-PRO-…</code>）通过浏览器原生 Web Crypto API（ECDSA P-256）在本地离线验签。</li>
+        <li><strong>网站图标：</strong>历史记录图标仅调用 Chrome 本地 <code>/_favicon/</code> 缓存接口，不向第三方图标服务发起请求。</li>
+      </ul>
+
+      <h3>4. 数据控制与清除</h3>
+      <ul>
+        <li>您可以随时在扩展弹窗中关闭并删除任意会话分组，彻底清除该分组的全部 Cookie、存储与历史记录。</li>
+        <li>卸载扩展后，Chrome 会自动清除全部本地扩展存储数据。</li>
+        <li>Pro 备份导出仅在您主动点击时生成本地 JSON 文件，并支持可选的 PBKDF2 + AES-256-GCM 密码加密。</li>
+      </ul>
+    </article>
+  </div>
+</body>
+</html>
